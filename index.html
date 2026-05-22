@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AETHER-3D // 量子星雲發聲鍛造儀表板</title>
+    <!-- Google Fonts: Orbitron for tech display, Share Tech Mono for console, Inter for UI -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌌</text></svg>" />
+  </head>
+  <body>
+    <!-- 啟動全息連線畫面 -->
+    <div id="system-initializer" class="initializer-overlay">
+      <div class="initializer-card">
+        <div class="glitch-title" data-text="AETHER-3D">AETHER-3D</div>
+        <div class="subtitle">3D QUANTUM NEBULA SYNTHESIZER</div>
+        <div class="ring-animation">
+          <div class="orbiting-ring ring-1"></div>
+          <div class="orbiting-ring ring-2"></div>
+          <div class="orbiting-ring ring-3"></div>
+        </div>
+        <div class="system-status">
+          <span class="status-indicator warning"></span>
+          <span class="status-text">INITIALIZATION SEQUENCE STANDBY</span>
+        </div>
+        <button id="initialize-btn" class="glow-btn">ESTABLISH NEURAL LINK</button>
+        <div class="footnote">Activating WebGL 3D Particle Scene & 3D Web Audio API</div>
+      </div>
+    </div>
+
+    <!-- 主應用介面 -->
+    <div id="app" class="app-container hidden">
+      <!-- 頂部導覽列 -->
+      <header class="header">
+        <div class="logo-area">
+          <span class="logo-dot"></span>
+          <h1>AETHER-3D <span class="version">v3.1.0</span></h1>
+        </div>
+        <div class="status-bar">
+          <div class="status-item">
+            <span class="status-label">WARP_SPEED:</span>
+            <span id="telemetry-speed" class="status-val text-cyan">1.00c</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">PARTICLES:</span>
+            <span id="particle-count" class="status-val text-purple">20,000</span>
+          </div>
+          <div class="status-item">
+            <span class="status-label">WEBGL_GPU:</span>
+            <span class="status-indicator-small active"></span>
+            <span class="status-val text-green">60 FPS</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- 主要佈局 -->
+      <main class="main-layout">
+        <!-- 左側：Three.js 3D 渲染畫布 -->
+        <section class="canvas-wrapper">
+          <canvas id="three-canvas"></canvas>
+          <div class="canvas-overlay-ui">
+            <div class="tip-bar">
+              <span class="key-tip"><kbd>左鍵拖曳</kbd> 旋轉 3D 視角</span>
+              <span class="key-tip"><kbd>右鍵/滾輪</kbd> 平移/縮放空間</span>
+              <span class="key-tip"><kbd>按滑鼠中鍵</kbd> 注入量子奇點</span>
+            </div>
+            <div class="canvas-controls">
+              <button id="pulse-btn" class="glass-btn hover-danger">激發引力超新星</button>
+              <button id="camera-reset-btn" class="glass-btn">重置 3D 鏡頭</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 右側：控制面板與監控儀表板 -->
+        <aside class="sidebar">
+          <!-- 面板 1：3D 星雲引力場調整 -->
+          <div class="glass-panel panel-physics">
+            <h2 class="panel-title"><i class="icon-physics"></i> 3D 量子引力場設計</h2>
+            
+            <div class="control-group">
+              <label>星系結構預設 (ASTRONOMY PRESET)</label>
+              <div class="preset-selector">
+                <button class="preset-btn active" data-preset="spiral">事件視界 (BlackHole)</button>
+                <button class="preset-btn" data-preset="supernova">超新星 (Supernova)</button>
+                <button class="preset-btn" data-preset="binary">雙子脈衝 (Pulsar)</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-col">
+                <label for="particle-density">粒子密度 (DENSITY)</label>
+                <div class="slider-container">
+                  <input type="range" id="particle-density" min="5000" max="30000" step="5000" value="20000" />
+                  <span class="slider-value" id="particle-density-val">20k</span>
+                </div>
+              </div>
+              <div class="control-col">
+                <label for="galaxy-rotation">旋轉速度 (ROTATION)</label>
+                <div class="slider-container">
+                  <input type="range" id="galaxy-rotation" min="0" max="2.0" step="0.1" value="0.8" />
+                  <span class="slider-value" id="galaxy-rotation-val">0.8</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-col">
+                <label for="singularity-force">奇點引力 (SINGULARITY G)</label>
+                <div class="slider-container">
+                  <input type="range" id="singularity-force" min="0.1" max="3.0" step="0.1" value="1.2" />
+                  <span class="slider-value" id="singularity-force-val">1.2</span>
+                </div>
+              </div>
+              <div class="control-col">
+                <label for="color-temperature">星體溫度色系 (COLOR HUE)</label>
+                <div class="slider-container">
+                  <input type="range" id="color-temperature" min="0" max="360" step="10" value="260" />
+                  <span class="slider-value" id="color-temperature-val">260°</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 面板 2：3D 空間音訊合成器 -->
+          <div class="glass-panel panel-synth">
+            <h2 class="panel-title"><i class="icon-synth"></i> 空間 3D 聲訊模組</h2>
+            
+            <div class="control-group">
+              <label>振盪器音色 (OSCILLATOR TONE)</label>
+              <div class="wave-selector">
+                <button class="wave-btn active" data-wave="sine">正弦波</button>
+                <button class="wave-btn" data-wave="triangle">三角波</button>
+                <button class="wave-btn" data-wave="sawtooth">鋸齒波</button>
+                <button class="wave-btn" data-wave="square">方波</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-col">
+                <label for="synth-volume">音感音量 (VOLUME)</label>
+                <div class="slider-container">
+                  <input type="range" id="synth-volume" min="0" max="1" step="0.05" value="0.4" />
+                  <span class="slider-value" id="synth-volume-val">40%</span>
+                </div>
+              </div>
+              <div class="control-col">
+                <label for="synth-reverb">空間殘響 (REVERB MIX)</label>
+                <div class="slider-container">
+                  <input type="range" id="synth-reverb" min="0" max="0.9" step="0.05" value="0.4" />
+                  <span class="slider-value" id="synth-reverb-val">40%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="control-col">
+                <label for="envelope-attack">起音 (ATTACK)</label>
+                <div class="slider-container">
+                  <input type="range" id="envelope-attack" min="0.01" max="0.5" step="0.01" value="0.08" />
+                  <span class="slider-value" id="envelope-attack-val">0.08s</span>
+                </div>
+              </div>
+              <div class="control-col">
+                <label for="envelope-decay">衰減/釋放 (DECAY)</label>
+                <div class="slider-container">
+                  <input type="range" id="envelope-decay" min="0.1" max="3.0" step="0.1" value="1.2" />
+                  <span class="slider-value" id="envelope-decay-val">1.20s</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label for="scale-selector">引力共鳴音階 (RESONANCE SCALE)</label>
+              <select id="scale-selector" class="glass-select">
+                <option value="ambient">太空空靈音階 (Ambient Space)</option>
+                <option value="phrygian">弗里吉亞科幻音階 (Sci-Fi Phrygian)</option>
+                <option value="pentatonic">東方星宿音階 (Star Pentatonic)</option>
+                <option value="chromatic">混沌十二音階 (Chaotic Chromatic)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 面板 3：3D 相機位置遙測 -->
+          <div class="glass-panel panel-camera-telemetry">
+            <h2 class="panel-title"><i class="icon-camera"></i> 3D 相機空間遙測</h2>
+            <div class="camera-coordinates">
+              <div class="coord-item"><span class="coord-label">CAM_X:</span><span id="cam-x" class="coord-val">0.00</span></div>
+              <div class="coord-item"><span class="coord-label">CAM_Y:</span><span id="cam-y" class="coord-val">0.00</span></div>
+              <div class="coord-item"><span class="coord-label">CAM_Z:</span><span id="cam-z" class="coord-val">0.00</span></div>
+            </div>
+            <div class="camera-rotation">
+              <div class="coord-item"><span class="coord-label">ROT_PITCH:</span><span id="cam-pitch" class="coord-val">0.00°</span></div>
+              <div class="coord-item"><span class="coord-label">ROT_YAW:</span><span id="cam-yaw" class="coord-val">0.00°</span></div>
+            </div>
+          </div>
+
+          <!-- 面板 4：時空波動日誌 -->
+          <div class="glass-panel panel-terminal">
+            <div class="panel-header-compact">
+              <h2 class="panel-title"><i class="icon-terminal"></i> 奇點遙測日誌 (LOGS)</h2>
+              <span class="terminal-pulse"></span>
+            </div>
+            <div class="terminal-logs-wrapper">
+              <div id="telemetry-logs" class="terminal-logs"></div>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+    
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
